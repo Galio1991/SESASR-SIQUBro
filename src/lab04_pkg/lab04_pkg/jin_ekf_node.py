@@ -1,3 +1,19 @@
+# Copyright 2026 SESASR Group 203 (SIQUBro)
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
 """ROS 2 adapter for Jin's independent Task 1 EKF implementation."""
 
 import math
@@ -11,7 +27,6 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.signals import SignalHandlerOptions
-import tf_transformations
 import yaml
 
 from lab04_pkg.jin_ekf import JinEKF
@@ -19,6 +34,10 @@ from lab04_pkg.jin_ekf import JinEKF
 
 def read_landmarks(path):
     """Read the course landmark map and check the planar coordinate arrays."""
+    if not os.path.isabs(path):
+        path = os.path.join(
+            get_package_share_directory("lab04_pkg"), "config", path
+        )
     with open(path, encoding="utf-8") as stream:
         data = yaml.safe_load(stream)["landmarks"]
     ids, xs, ys = data["id"], data["x"], data["y"]
@@ -134,11 +153,8 @@ class JinEkfNode(Node):
         message.child_frame_id = self.base_frame
         message.pose.pose.position.x = float(state[0])
         message.pose.pose.position.y = float(state[1])
-        q = tf_transformations.quaternion_from_euler(0.0, 0.0, float(state[2]))
-        message.pose.pose.orientation.x = float(q[0])
-        message.pose.pose.orientation.y = float(q[1])
-        message.pose.pose.orientation.z = float(q[2])
-        message.pose.pose.orientation.w = float(q[3])
+        message.pose.pose.orientation.z = math.sin(float(state[2]) / 2.0)
+        message.pose.pose.orientation.w = math.cos(float(state[2]) / 2.0)
         for row, ros_row in enumerate((0, 1, 5)):
             for col, ros_col in enumerate((0, 1, 5)):
                 message.pose.covariance[6 * ros_row + ros_col] = float(

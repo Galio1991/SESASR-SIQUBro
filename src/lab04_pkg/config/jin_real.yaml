@@ -2,6 +2,7 @@ jin_ekf_node:
   ros__parameters:
     use_sim_time: false
     landmarks_topic: /camera/landmarks
+    landmarks_file: landmarks_thu1211.yaml  # replace for the actual session
     init_pose: [0.0, 0.0, 0.0]  # set to the measured start pose in the real arena
     init_std: [0.3, 0.3, 0.3]
     prediction_rate: 20.0
